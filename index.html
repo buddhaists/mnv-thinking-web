@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>MNV 密涅瓦思考夥伴</title>
+<meta name="claude:search" content="繁體中文的互動思考工具。使用者說出決策或困惑，Claude 扮演貓頭鷹思考夥伴，診斷真正的問題，從 78 個密涅瓦思考角度挑 2 到 4 個，用提問陪他想。頁面還有彩色角度輪盤、可搜尋的角度圖鑑、真實案例、誤用檢查、思考體檢與猜角度遊戲，並可下載 Word、Markdown、網頁與圖卡。又稱 Minerva Habits of Cognition、HC 思考習慣。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c1a4a;--sun:#ffd12e;--sun2:#ffe88a;--c0:#2450ff;--c1:#ff8a1f;--c2:#ff5a8c;--c3:#00b594;--d0:#1a3bd0;--d1:#a84600;--d2:#c21a50;--d3:#007561;--l0:#e4eaff;--l1:#ffeedd;--l2:#ffe4ec;--l3:#d8f7f0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--sun);color:var(--ink);font:18px/1.7 'Chiron GoRound TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.15;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.2;font-weight:900}
+h3{font-size:21px;line-height:1.4;font-weight:900}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:99px;padding:8px 18px;background:#fff;font-weight:700;line-height:1.35;transition:transform .12s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.dark{background:var(--ink);color:#fff}.line{box-shadow:inset 0 0 0 2px var(--ink);background:none}
+:focus-visible{outline:3px solid var(--c0);outline-offset:3px}
+[hidden]{display:none!important}
+.k0{--k:var(--c0);--d:var(--d0);--l:var(--l0)}.k1{--k:var(--c1);--d:var(--d1);--l:var(--l1)}.k2{--k:var(--c2);--d:var(--d2);--l:var(--l2)}.k3{--k:var(--c3);--d:var(--d3);--l:var(--l3)}
+.band{padding:clamp(36px,5vw,72px) max(16px,calc((100% - 1240px)/2),4vw)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sm{font-size:16px;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;align-items:center;gap:6px;padding:6px max(12px,3vw)}
+header .logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px;margin-right:auto;color:#fff;text-decoration:none}
+header svg{width:38px;height:38px}
+nav{display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{color:#fff;text-decoration:none;padding:10px 12px;flex:none;font-weight:700;border-radius:99px;font-size:17px}
+nav a:hover{background:#ffffff26}
+header button{background:var(--sun);color:var(--ink);padding:0;width:44px;flex:none;display:grid;place-items:center}
+header button svg{width:24px;height:24px}
+
+/* 諮詢舞台 */
+#ask{padding-block:clamp(22px,3vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px clamp(16px,3vw,40px);align-items:start;min-height:min(780px,calc(100vh - 56px))}
+#lead{display:grid;gap:12px;align-content:end;align-self:end}
+#wheel{grid-column:2;grid-row:1/4;position:sticky;top:76px;text-align:center}
+#wheel>svg{width:100%;max-width:min(600px,calc(100vh - 170px));display:block;margin:auto;touch-action:pan-y;overflow:visible}
+#peek{min-height:48px;padding:6px 20px;background:#fff;border-radius:99px;font-weight:700}
+.pt{cursor:pointer;transition:transform .35s cubic-bezier(.3,1.7,.5,1);transform:rotate(var(--a))}
+.pt path{fill:var(--k)}.pt.alt path{fill:var(--d)}
+.pt.hov{transform:rotate(var(--a)) translateY(-12px)}
+.pt.run path{fill:#fff}
+.pt.on{transform:rotate(var(--a)) translateY(-30px)}.pt.on path{fill:var(--ink)}
+.dim .pt:not(.on):not(.hov):not(.run) path{fill:var(--l)}
+.tip circle{fill:#fff;stroke:var(--ink);stroke-width:4}
+.lid{transform:scaleY(0);transform-box:fill-box;transform-origin:top;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.think .owl{animation:bob .7s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-9px) rotate(3deg)}}
+.wing{transform-box:fill-box;transform-origin:50% 8%}
+.think .wl{animation:fl .35s infinite alternate}.think .wr{animation:fr .35s infinite alternate}
+@keyframes fl{to{transform:rotate(24deg)}}@keyframes fr{to{transform:rotate(-24deg)}}
+
+#thread{display:grid;gap:16px}
+#thread:empty{display:none}
+#thread>*{animation:up .4s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.me{justify-self:end;max-width:88%;background:var(--ink);color:#fff;border-radius:24px 24px 6px 24px;padding:12px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai{background:#fff;border-radius:28px;padding:clamp(18px,2.4vw,28px);display:grid;gap:16px;overflow-wrap:anywhere}
+.ai h4{font-size:17px;font-weight:900}
+.dx{font-size:21px;line-height:1.6;font-weight:700}
+.ang{background:var(--l);border-radius:20px;padding:14px 18px;display:grid;gap:4px;animation:pop .5s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.ang h3 button{background:none;padding:0;border-radius:6px;font-weight:900;text-align:left}
+.q{background:var(--sun);border-radius:20px;padding:18px 20px;display:grid;gap:8px}
+.q b{font-size:22px;line-height:1.5;font-weight:900}
+.warn{background:var(--l2);border-radius:20px;padding:14px 18px;display:grid;gap:8px}
+.case{background:var(--l);border-radius:20px;padding:16px 20px;display:grid;gap:6px}
+.tag{display:inline-block;background:var(--d,var(--ink));color:#fff;border-radius:99px;padding:1px 12px;font-size:15px;font-weight:700;vertical-align:middle;white-space:nowrap}
+.mis{display:grid;gap:10px;padding:0;list-style:none}
+.mis li{background:#f3f3fa;border-radius:16px;padding:12px 16px;display:grid;gap:6px;justify-items:start}
+.mis li.hit{background:var(--l2)}
+.load{display:flex;align-items:center;gap:14px;background:#fff;border-radius:28px;padding:14px 20px;font-weight:700}
+.load svg{width:56px;height:56px;flex:none}.load button{margin-left:auto;background:var(--l2);flex:none}
+.load i{display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--c2);margin-left:5px;animation:bob .5s infinite alternate}.load i+i{background:var(--c0);animation-delay:.15s}.load i+i+i{background:var(--c3);animation-delay:.3s}
+
+#composer{display:grid;gap:12px}
+#box{background:#fff;border-radius:28px;padding:14px 14px 12px 20px;box-shadow:0 6px 0 var(--ink);display:grid;gap:6px}
+#box:focus-within{outline:3px solid var(--c0);outline-offset:3px}
+#say{border:0;outline:0;resize:none;background:none;width:100%;min-height:84px;max-height:260px;font-size:19px;line-height:1.6;padding:0}
+#say::placeholder{color:#5f5d85}
+#send{background:var(--c2);color:var(--ink);font-weight:900;padding-inline:26px;margin-left:auto}
+#mic{width:44px;padding:0;background:var(--l0);display:grid;place-items:center}#mic svg{width:22px}
+#mic.live{background:var(--c2);animation:bob .5s infinite alternate}
+#tools,.scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+#tools>*{flex:none}
+#tools .grp{background:var(--l);border-radius:99px;display:flex;align-items:center;padding-left:14px;font-weight:700;font-size:16px}
+#tools .grp button{background:none;padding:8px 10px;color:var(--d);text-decoration:underline;text-underline-offset:4px}
+#pin{background:#fff;border-radius:99px;padding:4px 6px 4px 18px;justify-self:start;display:flex;align-items:center;font-weight:700}
+#pin button{padding:4px 12px;background:none;min-height:38px}
+#stat{display:flex;gap:8px;align-items:baseline}
+#stat::before{content:"";width:11px;height:11px;border-radius:9px;background:var(--dot,#8b7300);flex:none}
+.note{background:#fff;border-radius:18px;padding:14px 18px}
+
+/* 圖鑑 */
+#lib{background:#fff}
+#lib .in{display:grid;gap:18px}
+#find{width:100%;max-width:520px;height:54px;border:3px solid var(--ink);border-radius:99px;padding:0 22px;background:#fff;font-size:18px}
+.chips button{background:var(--l,#eeeef8);font-size:17px}.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+#path{background:var(--sun2);border-radius:24px;padding:18px 20px;display:grid;gap:10px}
+#path ol{display:flex;flex-wrap:wrap;gap:8px 6px;list-style:none;padding:0}
+#path li button{background:#fff}#path li:not(:last-child)::after{content:"→";margin-left:6px;font-weight:900}
+.cat{background:var(--k)}.cat.k0{color:#fff}
+.cat>p{max-width:36em;margin-top:6px}
+.cat h3{margin:26px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{background:#fff;color:var(--ink);border-radius:22px;padding:16px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-content:start;font-weight:400}
+.tile:hover{transform:translateY(-5px) rotate(-1deg)}
+.tile>span{font-size:32px;line-height:1.2;grid-row:1}
+.tile b{font-size:20px;font-weight:900;align-self:center}
+.tile p{grid-column:1/3;font-size:16px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* 體檢 */
+#check{background:#fff}
+#check .g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:20px;align-items:start}
+.lv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+.lv button{padding:6px 14px;font-size:17px;background:#fff;box-shadow:inset 0 0 0 2px var(--d);color:var(--d)}
+.lv button[data-v="1"]{background:var(--l)}.lv button[data-v="2"]{background:var(--k);color:var(--ink)}.k0 .lv button[data-v="2"],.lv.k0 button[data-v="2"]{color:#fff}.lv button[data-v="3"]{background:var(--ink);color:#fff;box-shadow:none}
+#rep{background:var(--sun);border-radius:28px;padding:24px;display:grid;gap:16px;position:sticky;top:80px}
+.bar{display:grid;grid-template-columns:6em 1fr 3.6em;gap:10px;align-items:center;font-weight:700;font-size:16px}
+.bar i{height:20px;border-radius:9px;background:#ffffffa6;overflow:hidden}.bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--k);border-radius:9px;transition:width .5s}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stamps button{aspect-ratio:1;padding:0;border-radius:50%;background:#ffffffa6;font-size:24px;max-width:64px;width:100%;min-height:0}
+.stamps .y{background:var(--c2);animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
+
+/* 遊戲 */
+#quiz{background:var(--c0);color:#fff}
+#quiz .g{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;align-items:center;margin-top:16px}
+#qz{background:#fff;color:var(--ink);border-radius:28px;padding:clamp(18px,3vw,34px);display:grid;gap:18px;min-height:340px;align-content:center}
+#qz .cl{font-size:23px;line-height:1.6;font-weight:700}
+#qz .op{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qz .op button{background:var(--sun2);border-radius:18px;font-size:19px;padding:14px}
+#qz .op .ok{background:var(--c3)}#qz .op .no{background:var(--c2)}#qz .op button:disabled{opacity:1}
+#quiz .g>svg{width:100%}
+.cf{position:fixed;z-index:50;width:12px;height:18px;border-radius:4px;pointer-events:none;top:-20px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+
+footer{background:var(--ink);color:#fff}footer a{color:var(--sun)}footer .in{display:grid;gap:12px;max-width:60em}
+summary{cursor:pointer;min-height:44px;font-weight:700;padding-block:8px}
+footer pre{white-space:pre-wrap;font:14px/1.6 ui-monospace,monospace}
+
+dialog{border:0;padding:0;color:var(--ink);background:#fff;border-radius:28px;width:min(760px,calc(100vw - 20px));max-height:min(90vh,900px);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#1c1a4ab3}
+dialog[open]{animation:pop .3s}
+.top{background:var(--k,var(--sun));padding:22px 24px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}.top.k0{color:#fff}
+.top>span{font-size:46px;line-height:1}.top button{color:var(--ink);width:44px;padding:0;font-size:22px;align-self:start}
+.bd{padding:22px 24px 28px;display:grid;gap:18px}
+.bd details{background:var(--l,#f3f3fa);border-radius:18px;padding:4px 18px}.bd details p{padding-bottom:12px}
+.bd label{display:flex;gap:12px;padding:10px 14px;border-radius:14px;background:#f3f3fa;cursor:pointer}.bd label:has(:checked){background:var(--l2)}
+.bd input[type=checkbox]{width:24px;height:24px;flex:none;margin:3px 0;accent-color:var(--d2)}
+.list{display:grid;gap:8px;margin-top:8px}
+.list .it{display:flex;gap:8px}.list .it>:first-child{flex:1;border-radius:18px;text-align:left;background:var(--l0)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:99px;z-index:60;font-weight:700;width:max-content;max-width:92vw;border:3px solid var(--sun)}
+dialog #toast{position:sticky}
+@media(max-width:959px){
+ .busy#ask,.talk#ask{grid-template-columns:minmax(0,1fr)}.talk #wheel{display:none}
+ #check .g,#quiz .g{grid-template-columns:minmax(0,1fr)}#rep{position:static}#quiz .g>svg{display:none}
+}
+@media(max-width:640px){
+ body{font-size:17px}header .logo span{display:none}nav a{padding:10px 9px;font-size:16px}
+ #ask{grid-template-columns:minmax(0,1fr);min-height:0}#wheel{grid-column:1;grid-row:auto;position:static;order:1}#wheel>svg{max-width:310px}#thread{order:2}#composer{order:3}
+ #say{min-height:60px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:14px;grid-template-columns:1fr}.tile p{display:none}.tile>span,.tile b{grid-row:auto}
+ #qz .cl{font-size:20px}.top{padding:18px}.bd{padding:18px 16px 24px}.dx{font-size:19px}.q b{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="owlbody">
+<path class="wing wl" d="M-56-6C-92 8-96 56-66 78C-50 62-44 30-46 4Z" fill="#15133b"/><path class="wing wr" d="M56-6C92 8 96 56 66 78C50 62 44 30 46 4Z" fill="#15133b"/>
+<path d="M-64-86C-52-72-38-70-26-70C-10-75 10-75 26-70C38-70 52-72 64-86C70-60 68-40 66-20C74 48 46 88 0 88C-46 88-74 48-66-20C-68-40-70-60-64-86Z" fill="#3a35a3"/>
+<path d="M24-70C38-70 52-72 64-86C70-60 68-40 66-20C74 48 46 88 0 88C40 70 58 20 40-20Z" fill="#2a2680"/>
+<path d="M0 14C30 14 42 34 36 56C30 76 14 84 0 84C-14 84-30 76-36 56C-42 34-30 14 0 14Z" fill="#ffe3a8"/>
+<path d="M-24 34q8 10 16 0q8 10 16 0q8 10 16 0M-20 52q7 9 13 0q7 9 14 0q7 9 13 0M-13 68q6 7 13 0q7 7 13 0" fill="none" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-22 86v8M-12 87v8M12 87v8M22 86v8" stroke="#ff8a1f" stroke-width="7" stroke-linecap="round"/>
+<circle cx="-29" cy="-26" r="31" fill="#ff5a8c"/><circle cx="29" cy="-26" r="31" fill="#00b594"/><circle cx="-29" cy="-26" r="24" fill="#fff"/><circle cx="29" cy="-26" r="24" fill="#fff"/>
+<path d="M-10-8Q0-16 10-8L0 14Z" fill="#ffb400"/><path d="M0-12Q6-12 10-8L0 14Z" fill="#e08600"/>
+</g>
+<g id="owleyes"><circle cx="-29" cy="-26" r="13" fill="#1c1a4a"/><circle cx="29" cy="-26" r="13" fill="#1c1a4a"/><circle cx="-34" cy="-31" r="4.5" fill="#fff"/><circle cx="24" cy="-31" r="4.5" fill="#fff"/></g>
+</defs></svg>
+
+<header><a class="logo" href="#ask"><svg viewBox="-80 -96 160 196" aria-hidden="true"><use href="#owlbody"/><use href="#owleyes"/></svg><span>MNV</span></a>
+<nav aria-label="主選單"><a href="#ask">諮詢</a><a href="#lib">圖鑑</a><a href="#check">體檢</a><a href="#quiz">遊戲</a></nav>
+<button id="snd" aria-pressed="true" aria-label="音效"></button></header>
+
+<main>
+<section id="ask" class="band">
+ <div id="lead"><h1>把卡住的事說給貓頭鷹聽</h1><p>牠會先診斷你真正的問題，再從 78 個密涅瓦思考角度挑出 2 到 4 個，用提問陪你想清楚。牠不替你下結論。</p></div>
+ <div id="wheel"><svg viewBox="-265 -265 530 530" role="img" aria-label="78 個思考角度輪盤，四種顏色代表四大能力。點一片羽毛可以打開說明。"></svg><button id="peek">轉轉輪盤，點一片羽毛看看</button></div>
+ <div id="thread" aria-live="polite"></div>
+ <div id="composer">
+  <div id="pin" hidden></div>
+  <div id="tools" hidden></div>
+  <div id="box"><label for="say" hidden>你的問題</label><textarea id="say" rows="3" aria-label="你的問題" placeholder="例如：我在想要不要買新筆電……"></textarea>
+   <div class="row"><button id="mic" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">請 MNV 看看</button></div></div>
+  <div id="egs" class="row"></div>
+  <div class="row"><button id="save" class="dark" hidden>下載這場討論</button><button id="new" class="line" hidden>開始新的諮詢</button><button id="old" class="line" hidden>過去的討論</button></div>
+  <p id="stat" class="sm" role="status">正在連接 Claude……</p>
+ </div>
+</section>
+
+<section id="lib"><div class="band in">
+ <h2>78 個思考角度圖鑑</h2><p>每個角度都有核心洞察、3 則真實案例，以及 6 條常見誤用。點開卡片就能自我檢查，或直接帶著它去諮詢。</p>
+ <input id="find" type="search" placeholder="搜尋：談判、機率、團隊文化……" aria-label="搜尋思考角度">
+ <div class="chips row" id="cats"></div>
+ <h3>跟著路徑學</h3><div class="chips row" id="paths"></div><div id="path" hidden></div>
+</div><div id="grid"><p class="band">正在載入知識庫……</p></div></section>
+
+<section id="check" class="band"><h2>思考體檢表</h2><p style="max-width:40em;margin-top:8px">點每個角度，標出你最近一季用它的程度：點一下「偶爾」，兩下「常用」，三下「最拿手」，再點歸零。完成後挑一個盲區，刻意練習 10 次。</p>
+<div class="g"><div id="lvs"></div><div id="rep"></div></div></section>
+
+<section id="quiz" class="band"><h2>猜猜是哪個角度</h2><div class="g"><div id="qz"></div><svg viewBox="-100 -100 200 210" aria-hidden="true"><use href="#owlbody"/><use href="#owleyes"/></svg></div></section>
+</main>
+
+<footer class="band"><div class="in"><h3>關於這個網頁</h3>
+<p class="sm">改作自 Charles Yang（charlesjr0719dev）的 <a href="https://github.com/charlesjr0719dev/mnv-thinking-skill">mnv-thinking-skill</a>。知識庫是以密涅瓦大學 Habits of Cognition 框架為本、由 AI 輔助整理的個人學習筆記，不代表 Minerva 官方教材，原始框架版權歸 Minerva 大學所有。僅供個人學習與思考輔助，請勿商用。</p>
+<p class="sm">原 Skill 稱「76 個」角度，知識庫實際收錄 78 個，這裡以實際數量為準。討論與體檢紀錄只存在你這台裝置的瀏覽器，想長久保留請下載。</p>
+<details class="sm"><summary>MIT 授權條款</summary><pre>MIT License
+
+Copyright (c) 2026 Charles Yang (charlesjr0719dev)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+NOTE: This software contains personal study notes inspired by Minerva
+University&#x27;s Habits of Mind (HoMs) framework. The original HoMs framework
+is copyright of Minerva University. The notes in this repository are the
+author&#x27;s personal interpretations for educational/personal-use purposes
+only.
+</pre></details></div></footer>
+
+<dialog id="dlg" aria-label="詳細內容"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body></html>
