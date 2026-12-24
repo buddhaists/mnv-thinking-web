@@ -8,13 +8,18 @@
 - `app.js`：互動、音效、給 Claude 的規則、檔案輸出
 - `kb.json`：78 個思考角度，由原 Skill 的知識庫轉換而來
 
-## 執行
+## 兩種諮詢模式
 
-諮詢功能使用 claude.ai Artifact 提供的 `window.claude`，必須在 claude.ai 裡開啟，使用者用自己的 Claude 帳號，不需要 API Key。
+- 引導模式：獨立運作，不需登入、API Key 或任何 AI。依關鍵字挑角度，用 `kb.json` 裡的題庫（`qs`）提問，診斷由使用者自己完成。GitHub Pages 和本機都使用這個模式。
+- Claude 模式：在 claude.ai Artifact 裡開啟時自動使用，由使用者自己的 Claude 帳號診斷與對話，不需要 API Key。
 
-在其他地方（例如 GitHub Pages 或本機伺服器）開啟時，諮詢、朗讀與語音輸入無法使用，圖鑑、體檢、遊戲與下載仍可使用。`kb.json` 以 fetch 載入，所以本機預覽要透過伺服器：
+題庫是這個網頁新增的內容，不屬於原 Skill 的知識庫。
+
+`kb.json` 以 fetch 載入，所以本機預覽要透過伺服器：
 
     python3 -m http.server
+
+修改 `app.js` 或 `kb.json` 後，請把網址後面的 `?v=2` 往上加，避免瀏覽器使用舊檔。
 
 ## 來源與授權
 

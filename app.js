@@ -11,8 +11,8 @@ const PATHS=[
  ['溝通三個月','第一個月立起點，第二個月練骨架，第三個月加入視覺與口語。','受眾 論題 組織 構成 溝通設計 表達'],
  ['創意循環','依「發現、解決、驗證」的研究循環來讀。','科學學習法 資料視覺化 建立假說 限制條件 類比 建模 抽樣 比較組 研究可複製性']];
 const EGS=['我在想要不要買新筆電','兩個工作機會，我選不出來','團隊開會總是沒有結論'];
-let KB=[],BY={},sample,dl,tts,dict,ctl=null,pinned=null,runT=0;
-const kbReady=fetch('kb.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{KB=d;for(const a of d)BY[a.n]=a});
+let KB=[],BY={},sample,dl,tts,dict,ctl=null,pinned=null,guide=false,runT=0;
+const kbReady=fetch('kb.json?v=2').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{KB=d;for(const a of d)BY[a.n]=a});
 
 /* 狀態 */
 const KEY='mnv.v1';
@@ -96,8 +96,40 @@ const idx=(x,n)=>Number.isInteger(+x)&&x!==null&&+x>=0&&+x<n?+x:-1;
 const bad=()=>{throw{code:'shape'}};
 const asText=t=>t.r==='u'?t.t:t.k==='open'?`診斷：${t.dx}\n角度：${t.angles.map(a=>`${a.name}（${a.why}）`).join('；')}\n主要問題：${t.main}\n補充問題：${t.extra}`:t.k==='reply'?[t.reply,t.dir&&'這方向對嗎？要不要換角度？',t.mis&&`提醒可能的誤用：${BY[t.mis.angle].mis[t.mis.i]}。${t.mis.check}`,t.cs&&`引用案例：${BY[t.cs.angle].cs[t.cs.i].t}`,t.re&&`重新診斷：${t.re.dx}，改用角度：${t.re.angles.map(a=>a.name).join('、')}`,`主要問題：${t.main}`,`補充問題：${t.extra}`].filter(Boolean).join('\n'):t.k==='case'?`舉了「${t.angle}」的案例「${BY[t.angle].cs[t.i].t}」。${t.link} 這跟你的處境像嗎？哪一部分對你最有共鳴？`:t.k==='mis'?`逐條檢查「${t.angle}」的誤用。${t.sum} 你想先處理哪一條？`:t.t;
 
+/* 引導模式：不連 Claude，用關鍵字比對挑角度，用題庫提問 */
+const HINT=[[/買|購|換新|預算|花錢|價格|貴|筆電|手機/,'效用 限制條件 目的'],[/選不|選擇|決定|猶豫|糾結|兩個|還是|要不要/,'效用 決策樹 目的 偏誤檢驗'],[/工作|轉職|離職|職涯|offer|創業|跳槽/i,'目的 決策樹 自我覺察 效用'],[/開會|會議|結論|討論/,'目的 差距分析 領導原則 組織'],[/主管|老闆|上司|長官|校長/,'權力動態 談判 說服'],[/同事|團隊|合作|組員|部門/,'個體差異 湧現 責任感 權力動態'],[/吵架|生氣|情緒|難過|冷戰|伴侶|男友|女友|老公|老婆|家人|爸|媽/,'情商 自我覺察 個體差異 媒介'],[/孩子|小孩|學生|家長|班級/,'個體差異 助推 胡蘿蔔和棒子 情商'],[/學習|讀書|考試|背|複習|英文|證照/,'科學學習法 差距分析 目的'],[/簡報|演講|上台|報告|發表/,'受眾 論題 表達 組織'],[/寫作|文章|文案|貼文|論文/,'受眾 論題 構成'],[/價錢|加薪|薪水|殺價|合約|條件/,'談判 自信 效用'],[/說服|不聽|反對|推動|不配合/,'說服 助推 受眾 權力動態'],[/沒時間|太忙|拖延|做不完|來不及|卡住|不知道怎麼/,'拆解問題 限制條件 差距分析 制訂策略'],[/數據|資料|統計|調查|問卷/,'描述統計 相關性 抽樣'],[/新聞|聽說|真的嗎|可信|網路上|謠言/,'來源品質 證據基礎 合理性'],[/風險|機率|萬一|投資|股票|保險/,'機率 決策樹 心理成因 信賴區間'],[/公平|良心|對不起|該不該|說謊|道德|隱瞞/,'道德考量 道德判斷 道德勇氣'],[/一直|老是|總是|反覆|又發生|每次/,'系統動力 複雜因果關係 湧現'],[/點子|創意|設計|產品|使用者|顧客|客戶/,'設計思考 限制條件 類比 受眾'],[/計畫|目標|策略|方向|資源/,'制訂策略 目的 差距分析'],[/為什麼|原因|怎麼會/,'複雜因果關係 建立假說 問對問題']];
+const grams=t=>{const s=new Set;for(const w of t.toLowerCase().match(/[\u4e00-\u9fff]+|[a-z]{3,}/g)||[]){if(/[a-z]/.test(w))s.add(w);else for(let i=0;i<w.length-1;i++)s.add(w.slice(i,i+2))}return s};
+let DF;
+const near=(t,txt)=>{if(!DF){DF={};for(const k of KB)for(const g of grams(k.q+k.tr+k.mis.join()+k.cs.map(c=>c.t+c.b).join()))DF[g]=(DF[g]||0)+1}const b=grams(txt);let v=0;for(const g of grams(t))if(b.has(g))v+=Math.log(78/(DF[g]||78));return v};
+function match(t,not=[]){const sc={};HINT.forEach(([r,l])=>{if(r.test(t))l.split(' ').forEach((n,i)=>sc[n]=(sc[n]||0)+5-i)});
+ const hit=Object.keys(sc).length;for(const k of KB)sc[k.n]=(sc[k.n]||0)+Math.min(hit?2:4,near(t,k.tr+k.q)*.5)+(t.includes(k.n)?6:0);
+ const o=[],subs=[],rank=KB.filter(k=>!not.includes(k.n)).sort((a,b)=>sc[b.n]-sc[a.n]);
+ for(const k of rank)if(o.length<3&&sc[k.n]>=2.5&&!subs.includes(k.s)){o.push(k.n);subs.push(k.s)}
+ for(const n of['問對問題','目的','限制條件','拆解問題','詮釋視角','差距分析','可驗證性'])if(o.length<2&&!o.includes(n)&&!not.includes(n))o.push(n);
+ for(const k of rank)if(o.length<2&&!o.includes(k.n))o.push(k.n);
+ return o}
+const SELF='真正要決定的是什麼？表面的問題背後，還有什麼沒說出來的顧慮或限制？';
+async function local(kind,arg){
+ const cur=S.cur,said=cur.turns.filter(t=>t.r==='u').map(t=>t.t),last=said.at(-1),all=said.join('\n');
+ await new Promise((y,n)=>{const t=setTimeout(y,calm.matches?0:900);ctl.signal.addEventListener('abort',()=>{clearTimeout(t);n({code:'cancelled'})})});
+ if(/自殺|輕生|想死|不想活|活不下去|自傷|自殘|傷害自己|結束生命/.test(last))return{r:'a',k:'safe',t:'這件事比思考練習重要，先停在這裡。\n\n請現在就聯絡一個你信任的人，讓他陪著你。在台灣可以撥 1925 安心專線，24 小時都有人接聽。如果你或別人正面臨立即的危險，請撥 119 或 110。'};
+ const why=n=>({name:n,why:BY[n].q});
+ if(kind==='open'){let l=match(last);if(pinned)l=[pinned,...l.filter(n=>n!==pinned)].slice(0,3);pinned=null;cur.active=l;cur.used=[...l];cur.step=1;const[m,x]=BY[l[0]].qs;return{r:'a',k:'open',loc:true,dx:SELF,angles:l.map(why),main:m,extra:x}}
+ if(kind==='case'){const c=BY[arg].cs.map((c,i)=>[near(all,c.t+c.b),i]).sort((a,b)=>b[0]-a[0]);return{r:'a',k:'case',angle:arg,i:c[0][1],fit:true,link:'這是依關鍵字挑出的一則。不貼近的話，點角度名稱可以看另外兩則。'}}
+ if(kind==='mis')return{r:'a',k:'mis',loc:true,angle:arg,items:BY[arg].mis.map((_,i)=>({i,s:2,ask:''})),sum:'請逐條問自己：我是不是正在這樣做？'};
+ if(arg==='swap'){let l=match(all,cur.used||[]);cur.used=[...new Set([...(cur.used||[]),...l])];if(cur.used.length>70)cur.used=[];cur.active=l;cur.step=1;const[m,x]=BY[l[0]].qs;return{r:'a',k:'reply',loc:true,reply:'換一組角度，重新看你的問題。',re:{dx:SELF,angles:l.map(why)},main:m,extra:x}}
+ cur.step??=0;const prev=cur.turns.findLast(t=>t.main);
+ if(last.length<5&&prev)return{r:'a',k:'reply',loc:true,reply:'這個回答很短，先確認一下。',dir:true,main:prev.main,extra:prev.extra};
+ const n=cur.active[cur.step++];
+ if(n)return{r:'a',k:'reply',loc:true,reply:`接著從 ${BY[n].e} ${n} 來看。`,main:BY[n].qs[0],extra:BY[n].qs[1]};
+ return{r:'a',k:'reply',loc:true,reply:cur.step-cur.active.length>1?'':'這組角度都問過了。',main:'把剛才的回答連起來，你現在會怎麼重寫一開始的問題？',extra:'明天就能做的最小一步是什麼？也可以按「檢查誤用」，或換個角度再想一輪。'};
+}
+/* 提問包：貼到任何 AI 對話都能用 */
+const pack=()=>{const u=S.cur?.turns.length?S.cur.turns.map(t=>(t.r==='u'?'我：':'MNV：')+asText(t)).join('\n\n'):'我：'+$('say').value.trim();
+ return RULES.replace('，在一個網頁裡跟使用者對話','').replace(/- 絕對不准自己編造[^\n]*/,'- 絕對不准自己編造、改寫或合成案例。').replace(/例外：[\s\S]*$/,'例外：若使用者透露自傷、自殺或面臨立即危險，放下以上流程，關心他並建議聯絡信任的人，台灣可撥 1925，緊急時撥 119 或 110。')+`\n\n第一次回應的格式：診斷（1 到 3 句）、建議切入的 2 到 4 個角度（各一句理由）、先想這個（一個主要問題加一個補充問題）。之後用同一組角度繼續提問；我答得很短或離題時，問我這方向對不對。\n\n思考角度清單\n${mapTxt()}\n\n以下是我的問題\n${u}`};
+
 async function call(kind,arg){
- const cur=S.cur;await kbReady;
+ const cur=S.cur;await kbReady;sample??=await cap('sample');if(!sample||guide)return local(kind,arg);
  const turns=cur.turns.slice(-24).map(t=>({role:t.r==='u'?'user':'assistant',content:asText(t)}));
  const act=cur.active.map(ref).join('\n\n');
  let ctx=RULES,f;
@@ -105,7 +137,6 @@ async function call(kind,arg){
  if(kind==='reply'){ctx+=PICK()+'\n\n目前使用的角度資料\n'+act;f=F_REPLY}
  if(kind==='case'){ctx+='\n\n'+ref(arg);f=`使用者想看「${arg}」的案例。從內建 3 則真實案例挑最貼近他處境的一則，只回傳編號，不要重述或改寫案例。都不太貼就把 fit 設為 false，並誠實說最接近的一則在哪個面向有對應。\n輸出格式：{"i":案例編號,"fit":true,"link":"一句話說它在哪個面向跟他的處境有對應","safety":""}`}
  if(kind==='mis'){ctx+='\n\n'+ref(arg);f=`使用者想檢查自己有沒有誤用「${arg}」。逐條對照他描述的情況，6 條都要列出。s 用 1 表示可能踩到、0 表示看起來沒問題、2 表示資訊不足。ask 是針對他處境的一句提問，語氣開放。\n輸出格式：{"items":[{"i":編號,"s":1,"ask":"一句提問"}],"sum":"一句話總結可能踩到哪幾條、哪幾條沒問題","safety":""}`}
- sample??=await cap('sample');if(!sample)throw{code:'nologin'};
  const d=await sample.json([{role:'user',content:ctx},...turns,{role:'user',content:'【網頁指示】'+f}],{cache:false,signal:ctl.signal,onText:()=>{const l=$('ldt');if(l)l.textContent='正在寫下提問'}});
  if(!d||typeof d!=='object')bad();
  if(str(d.safety))return{r:'a',k:'safe',t:str(d.safety,1200)};
@@ -121,13 +152,13 @@ async function call(kind,arg){
  const items=BY[arg].mis.map((_,i)=>{const x=(Array.isArray(d.items)?d.items:[]).find(z=>idx(z?.i,6)===i);return{i,s:[0,1].includes(+x?.s)&&x?+x.s:2,ask:str(x?.ask)}});
  return{r:'a',k:'mis',angle:arg,items,sum:str(d.sum)};
 }
-const ERR={nologin:'這裡連不到 Claude。請先登入 claude.ai，再從 claude.ai 開啟這個網頁。圖鑑、體檢與遊戲不需登入也能使用。',not_granted:'你還沒允許這個網頁使用 Claude。重新整理頁面，再次送出時選擇允許即可。',sampling_disabled:'你的帳號或組織目前不能在網頁裡使用 Claude。',rate_limited:'Claude 的使用次數暫時到上限了，請稍後再試。',session_expired:'Claude 登入已過期，請重新登入後再試。',refused:'Claude 沒辦法回應這段內容，換個說法試試。',prompt_too_large:'這場討論太長了，請下載後開始新的諮詢。',cancelled:'已停止。'};
+const ERR={nologin:'這裡連不到 Claude。請改用引導模式。',not_granted:'你還沒允許這個網頁使用 Claude。重新整理頁面後可以再選一次，或直接改用引導模式。',sampling_disabled:'你的帳號或組織目前不能在網頁裡使用 Claude。',rate_limited:'Claude 的使用次數暫時到上限了，請稍後再試。',session_expired:'Claude 登入已過期，請重新登入後再試。',refused:'Claude 沒辦法回應這段內容，換個說法試試。',prompt_too_large:'這場討論太長了，請下載後開始新的諮詢。',cancelled:'已停止。'};
 let failed=null;
 async function run(kind,arg){
  if(ctl)return;ctl=new AbortController;failed=null;const cur=S.cur;spin(true);render();
  try{const t=await call(kind,arg);cur.turns.push(t);t.at=Date.now();
-  if(t.k==='open'||t.re)fx.chime(cur.active.length);else if(t.mis)fx.no();else fx.hoot();stat(1)}
- catch(e){const c=e?.code;console.warn('MNV',c||e);failed={kind,arg,msg:ERR[c]||'這次沒有收到完整的回應，請再試一次。'};if(['nologin','not_granted','sampling_disabled','session_expired'].includes(c))stat(0);if(c!=='cancelled')fx.no()}
+  if(t.k==='open'||t.re)fx.chime(cur.active.length);else if(t.mis)fx.no();else fx.hoot();stat(!!sample&&!guide)}
+ catch(e){const c=e?.code;console.warn('MNV',c||e);failed={kind,arg,msg:ERR[c]||'這次沒有收到完整的回應，請再試一次。'};if(['not_granted','sampling_disabled','session_expired'].includes(c))stat(0);if(c!=='cancelled')fx.no()}
  ctl=null;spin(false);save();render();scrollEnd();
 }
 function save(){const c=S.cur;if(c?.turns.length){S.hist=[c,...S.hist.filter(x=>x.id!==c.id)].slice(0,12)}keep()}
@@ -153,14 +184,14 @@ const caseBox=(n,i)=>{const k=BY[n],c=k.cs[i];return h('div',{class:'case k'+k.c
 function view(t,last,firstOpen){
  if(t.r==='u')return h('div',{class:'me'},t.t);
  if(t.k==='safe')return h('div',{class:'ai'},h('p',{class:'dx',style:'white-space:pre-wrap'},t.t));
- if(t.k==='open')return h('div',{class:'ai'},h('h4',null,'診斷'),h('p',{class:'dx'},t.dx),h('h4',null,`建議從這 ${t.angles.length} 個角度切入`),angs(t.angles),ques(t.main,t.extra),firstOpen&&h('p',{class:'sm'},'想看具體案例，按輸入框上方的「舉例」；想知道自己有沒有踩到陷阱，按「檢查誤用」。'));
+ if(t.k==='open')return h('div',{class:'ai'},h('h4',null,t.loc?'先替自己診斷':'診斷'),h('p',{class:'dx'},t.dx),h('h4',null,`建議從這 ${t.angles.length} 個角度切入`),angs(t.angles),ques(t.main,t.extra),firstOpen&&h('p',{class:'sm'},'想看具體案例，按輸入框上方的「舉例」；想知道自己有沒有踩到陷阱，按「檢查誤用」。'));
  if(t.k==='case')return h('div',{class:'ai'},!t.fit&&h('p',null,'這個角度的內建案例都不太貼你現在的情況，最接近的是這一則。'),caseBox(t.angle,t.i),t.link&&h('p',null,t.link),h('div',{class:'q'},h('b',null,'這跟你的處境像嗎？'),h('p',null,'哪一部分對你最有共鳴？')));
- if(t.k==='mis'){const k=BY[t.angle],T=['看起來沒問題','可能踩到','還看不出來'];return h('div',{class:'ai'},h('h3',null,`${k.e} 檢查「${t.angle}」的常見誤用`),h('ul',{class:'mis'},t.items.map(x=>h('li',{class:x.s===1?'hit':''},h('span',{class:'tag',style:`--d:${['var(--d3)','var(--d2)','#5f5d85'][x.s]}`},T[x.s]),h('b',null,k.mis[x.i]),x.ask&&h('span',null,x.ask),last&&x.s!==0&&h('button',{class:'dark sm',onclick:()=>send(`我想先處理這一條：${k.mis[x.i]}`,'reply')},'先處理這一條')))),t.sum&&h('p',null,t.sum),h('div',{class:'q'},h('b',null,'你想先處理哪一條？')))}
+ if(t.k==='mis'){const k=BY[t.angle],T=['看起來沒問題','可能踩到','還看不出來'];return h('div',{class:'ai'},h('h3',null,`${k.e} 檢查「${t.angle}」的常見誤用`),h('ul',{class:'mis'},t.items.map(x=>h('li',{class:x.s===1?'hit':''},!t.loc&&h('span',{class:'tag',style:`--d:${['var(--d3)','var(--d2)','#5f5d85'][x.s]}`},T[x.s]),h('b',null,k.mis[x.i]),x.ask&&h('span',null,x.ask),last&&x.s!==0&&h('button',{class:'dark sm',onclick:()=>send(`我想先處理這一條：${k.mis[x.i]}`,'reply')},'先處理這一條')))),t.sum&&h('p',null,t.sum),h('div',{class:'q'},h('b',null,'你想先處理哪一條？')))}
  return h('div',{class:'ai'},t.reply&&h('p',null,t.reply),t.mis&&h('div',{class:'warn'},h('b',null,`順帶一提，這可能對應到 ${BY[t.mis.angle].e} ${t.mis.angle} 的常見誤用`),t.mis.quote&&h('p',null,`你剛剛說「${t.mis.quote}」`),h('p',null,`常見誤用：${BY[t.mis.angle].mis[t.mis.i]}`),h('p',null,t.mis.check)),
-  t.cs&&[caseBox(t.cs.angle,t.cs.i),t.cs.link&&h('p',null,t.cs.link)],t.re&&[h('h4',null,'重新診斷'),h('p',{class:'dx'},t.re.dx),angs(t.re.angles)],
+  t.cs&&[caseBox(t.cs.angle,t.cs.i),t.cs.link&&h('p',null,t.cs.link)],t.re&&[h('h4',null,t.loc?'再替自己診斷一次':'重新診斷'),h('p',{class:'dx'},t.re.dx),angs(t.re.angles)],
   t.dir&&h('div',{class:'warn'},h('b',null,'這方向對嗎？要不要換角度？'),last&&h('div',{class:'row'},h('button',{class:'dark',onclick:swap},'換個角度'),h('button',{onclick:()=>{$('say').focus()}},'方向對，我再說清楚'))),ques(t.main,t.extra));
 }
-const swap=()=>send('這個方向不太對，請重新診斷並換一組角度。','reply');
+const swap=()=>send('這個方向不太對，請重新診斷並換一組角度。','reply','swap');
 function render(){
  const c=S.cur,ts=c?.turns||[],th=$('thread'),talk=ts.length>0,ok=KB.length>0;
  $('ask').classList.toggle('talk',talk);$('lead').hidden=talk;$('egs').hidden=talk;
@@ -169,7 +200,7 @@ function render(){
   const lastI=ts.length-1;[...th.children].forEach(e=>{if(!e.dataset.k||!e.dataset.k.startsWith(c.id+':')||+e.dataset.k.split(':')[1]>lastI)e.remove()});
   ts.forEach((t,i)=>{const old=th.children[i],isLast=i===lastI&&!ctl;if(old&&old.dataset.l===String(isLast&&t.r==='a'))return;const e=view(t,isLast,i===fo);e.dataset.k=key(t);e.dataset.l=isLast&&t.r==='a';if(old){e.style.animation='none';old.replaceWith(e)}else th.append(e)});
   if(ctl){const l=h('div',{class:'load think'},h('span',{id:'ldt'},'貓頭鷹正在想'),h('span',null,h('i'),h('i'),h('i')),h('button',{onclick:()=>ctl?.abort()},'停止'));l.insertAdjacentHTML('afterbegin',`<svg viewBox="-100 -100 200 210"><g class="owl">${owlSvg()}</g></svg>`);th.append(l)}
-  else if(failed)th.append(h('div',{class:'note'},h('p',null,failed.msg),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'dark',onclick:()=>run(failed.kind,failed.arg)},'再試一次'),!c.active.length&&h('button',{class:'line',onclick:()=>{const l=ts.pop();$('say').value=l.t;if(!ts.length){S.hist=S.hist.filter(x=>x!==c);S.cur=null}failed=null;keep();render();size()}},'修改問題'))));
+  else if(failed)th.append(h('div',{class:'note'},h('p',null,failed.msg),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'dark',onclick:()=>run(failed.kind,failed.arg)},'再試一次'),h('button',{class:'line',onclick:()=>{guide=true;stat(0);run(failed.kind,failed.arg)}},'改用引導模式'),!c.active.length&&h('button',{class:'line',onclick:()=>{const l=ts.pop();$('say').value=l.t;if(!ts.length){S.hist=S.hist.filter(x=>x!==c);S.cur=null}failed=null;keep();render();size()}},'修改問題'))));
  }else if(!talk)th.replaceChildren();
  $('send').disabled=!!ctl;$('send').textContent=c?.active.length?'送出':'請 MNV 看看';$('say').placeholder=c?.active.length?'說說你的想法……':'例如：我在想要不要買新筆電……';
  const act=ok?c?.active||[]:[],tb=$('tools');tb.hidden=!act.length;
@@ -244,11 +275,11 @@ const cb=(n,i)=>{const c=BY[n].cs[i];return[[3,`${n}的案例：${c.t}（${c.g}�
 function talkBlocks(){const o=[[1,'MNV 思考討論紀錄'],[0,'日期：'+day(S.cur.id)]];
  for(const t of S.cur.turns){const A=l=>l.flatMap(a=>[[3,`${BY[a.name].e} ${a.name}`],[0,a.why]]),q=()=>[[3,'先想這個'],['q',t.main],...(t.extra?[['q',t.extra]]:[])];
   if(t.r==='u')o.push([2,'我'],[0,t.t]);
-  else if(t.k==='open')o.push([2,'MNV 的診斷'],[0,t.dx],...A(t.angles),...q());
+  else if(t.k==='open')o.push([2,t.loc?'先替自己診斷':'MNV 的診斷'],[0,t.dx],...A(t.angles),...q());
   else if(t.k==='case')o.push([2,'MNV'],...cb(t.angle,t.i),...(t.link?[[0,t.link]]:[]),['q','這跟你的處境像嗎？哪一部分對你最有共鳴？']);
-  else if(t.k==='mis')o.push([2,`MNV 檢查「${t.angle}」的誤用`],...t.items.map(x=>['-',`${['看起來沒問題','可能踩到','還看不出來'][x.s]}：${BY[t.angle].mis[x.i]} ${x.ask}`]),[0,t.sum],['q','你想先處理哪一條？']);
+  else if(t.k==='mis')o.push([2,`MNV 檢查「${t.angle}」的誤用`],...t.items.map(x=>['-',(t.loc?'':['看起來沒問題','可能踩到','還看不出來'][x.s]+'：')+BY[t.angle].mis[x.i]+(x.ask?' '+x.ask:'')]),[0,t.sum],['q','你想先處理哪一條？']);
   else if(t.k==='safe')o.push([2,'MNV'],[0,t.t]);
-  else o.push([2,'MNV'],...(t.reply?[[0,t.reply]]:[]),...(t.mis?[['-',`可能的誤用（${t.mis.angle}）：${BY[t.mis.angle].mis[t.mis.i]} ${t.mis.check}`]]:[]),...(t.cs?[...cb(t.cs.angle,t.cs.i),[0,t.cs.link]]:[]),...(t.re?[[3,'重新診斷'],[0,t.re.dx],...A(t.re.angles)]:[]),...q())}
+  else o.push([2,'MNV'],...(t.reply?[[0,t.reply]]:[]),...(t.mis?[['-',`可能的誤用（${t.mis.angle}）：${BY[t.mis.angle].mis[t.mis.i]} ${t.mis.check}`]]:[]),...(t.cs?[...cb(t.cs.angle,t.cs.i),[0,t.cs.link]]:[]),...(t.re?[[3,t.loc?'再替自己診斷一次':'重新診斷'],[0,t.re.dx],...A(t.re.angles)]:[]),...q())}
  return[...o.filter(b=>b[1]),...SRC]}
 function checkBlocks(){const s=score(),p=S.prac;return[[1,'MNV 思考體檢報告'],[0,'日期：'+day(Date.now())],[2,'四大能力'],...CATS.map((c,i)=>['-',`${c[0]}：${s[i]} 分`]),[2,'最常用'],...tops().map(k=>['-',`${k.e} ${k.n}：${k.q}`]),[2,'可以補的盲區'],...blind().map(k=>['-',`${k.e} ${k.n}：${k.tr}`]),...(p?[[2,'刻意練習'],[0,`${p.n}：完成 ${p.c}／10 次`]]:[]),[2,'完整標記'],...KB.map(k=>['-',`${k.n}：${LV[S.lv[k.n]||0]}`]),...SRC]}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -258,12 +289,12 @@ const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.s
 async function toDocx(b){if(!window.docx)await script('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js');const X=window.docx,F='Microsoft JhengHei',run=(t,o)=>t.split('\n').map((l,i)=>new X.TextRun({text:l,break:i?1:0,font:F,size:24,...o}));
  return X.Packer.toBlob(new X.Document({sections:[{children:b.map(([k,t])=>k==='-'?new X.Paragraph({children:run(t),bullet:{level:0},spacing:{after:80}}):k==='q'?new X.Paragraph({children:run(t,{bold:true}),shading:{fill:'FFE88A'},spacing:{before:100,after:140}}):k?new X.Paragraph({children:run(t,{bold:true,size:[0,40,30,26][k],color:k===2?'1A3BD0':'1C1A4A'}),heading:X.HeadingLevel['HEADING_'+k],spacing:{before:k===1?0:260,after:120}}):new X.Paragraph({children:run(t),spacing:{after:140,line:360}}))}]}))}
 async function toPng(){
- const ts=S.cur.turns,lastQ=[...ts].reverse().find(t=>t.main),dx=[...ts].reverse().find(t=>t.re)?.re.dx||ts.find(t=>t.k==='open').dx,c=document.createElement('canvas'),x=c.getContext('2d'),W=1080,P=72,F=`"Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+ const ts=S.cur.turns,lastQ=[...ts].reverse().find(t=>t.main),op=ts.find(t=>t.k==='open'),dx=op.loc?ts[0].t.slice(0,140):[...ts].reverse().find(t=>t.re)?.re.dx||op.dx,c=document.createElement('canvas'),x=c.getContext('2d'),W=1080,P=72,F=`"Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
  c.width=W;c.height=10;const wrap=(t,f,w)=>{x.font=f;const o=[];let l='';for(const ch of t.replace(/\n/g,' ')){if(x.measureText(l+ch).width>w&&!'，。？！、；：」）'.includes(ch)){o.push(l);l=ch}else l+=ch}o.push(l);return o};
  const a=`700 40px ${F}`,q=`900 46px ${F}`,L1=wrap(dx,a,W-2*P),L2=wrap(lastQ.main,q,W-2*P-80),act=S.cur.active,yA=330+L1.length*62,yQ=yA+90+act.length*92,qh=L2.length*70+150;c.height=yQ+qh+130;
  x.fillStyle='#ffd12e';x.fillRect(0,0,W,c.height);x.textBaseline='top';const T=(l,X,y,f,col='#1c1a4a',lh=0)=>{x.font=f;x.fillStyle=col;[].concat(l).forEach((s,i)=>x.fillText(s,X,y+i*lh))};
  const im=new Image;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="${NS}" width="200" height="210" viewBox="-100 -100 200 210">${$('owlbody').innerHTML+$('owleyes').innerHTML}</svg>`);await im.decode();x.drawImage(im,W-P-180,40,180,189);
- T('我的思考卡',P,80,`900 68px ${F}`);T(day(S.cur.id),P,170,`400 32px ${F}`);T('真正的問題',P,264,`900 34px ${F}`);T(L1,P,322,a,'#1c1a4a',62);
+ T('我的思考卡',P,80,`900 68px ${F}`);T(day(S.cur.id),P,170,`400 32px ${F}`);T(op.loc?'我的問題':'真正的問題',P,264,`900 34px ${F}`);T(L1,P,322,a,'#1c1a4a',62);
  act.forEach((n,i)=>{const y=yA+50+i*92;x.fillStyle=['#2450ff','#ff8a1f','#ff5a8c','#00b594'][BY[n].c];x.beginPath();x.roundRect(P,y,W-2*P,76,38);x.fill();T(`${BY[n].e}  ${n}`,P+34,y+21,`900 38px ${F}`,BY[n].c?'#1c1a4a':'#fff')});
  x.fillStyle='#fff';x.beginPath();x.roundRect(P,yQ,W-2*P,qh,40);x.fill();T('下一個該想的問題',P+40,yQ+36,`900 32px ${F}`,'#c21a50');T(L2,P+40,yQ+96,q,'#1c1a4a',70);T('MNV 密涅瓦思考夥伴',P,c.height-84,`700 30px ${F}`);
  return new Promise(y=>c.toBlob(y,'image/png'))}
@@ -278,7 +309,9 @@ $('save').onclick=()=>saver('MNV-思考討論',talkBlocks(),S.cur.turns.some(t=>
 
 /* Claude 連線 */
 const cap=n=>window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
-function stat(ok){const s=$('stat');s.style.setProperty('--dot',ok?'#007561':'#c21a50');s.textContent=ok?'使用你自己的 Claude 帳號，不需要 API Key。首次送出時，Claude 會請你允許。':'請登入 claude.ai 後從那裡開啟這個網頁，才能諮詢。不需要 API Key。'}
+function stat(ok){const s=$('stat');s.style.setProperty('--dot','#007561');s.textContent=ok?'使用你自己的 Claude 帳號，不需要 API Key。首次送出時，Claude 會請你允許。':'引導模式：不需登入，也不連任何 AI。依關鍵字挑角度，用題庫提問，診斷由你自己來。';
+ $('intro').textContent=ok?'牠會先診斷你真正的問題，再從 78 個密涅瓦思考角度挑出 2 到 4 個，用提問陪你想清楚。牠不替你下結論。':'牠會從 78 個密涅瓦思考角度挑出 2 到 3 個，一題一題問你，陪你自己想清楚。牠不替你下結論。';$('pack').hidden=!!ok}
+$('pack').onclick=()=>{if(!KB.length)return;if(!S.cur?.turns.length&&!$('say').value.trim()){$('say').focus();return toast('先寫下你正在想的事')}navigator.clipboard.writeText(pack()).then(()=>toast('已複製，貼到任何 AI 對話就能接著談'),()=>toast('瀏覽器不允許複製'))};
 cap('sample').then(s=>{sample=s;stat(!!s)});cap('downloads').then(d=>dl=d);cap('tts').then(t=>{tts=t;if(t&&KB.length&&!ctl){[...$('thread').children].forEach(e=>e.dataset.l='');render()}});
 cap('dictation').then(d=>{if(!d)return;dict=d;const m=$('mic');m.hidden=false;let base='';const show=t=>{$('say').value=base+t;S.draft=$('say').value;size()};
  d.onPartial(({text})=>show(text));d.onFinal(({text})=>{show(text);base=$('say').value;keep()});d.onState(({state})=>{m.classList.toggle('live',state==='listening');m.setAttribute('aria-label',state==='listening'?'停止語音輸入':'語音輸入')});

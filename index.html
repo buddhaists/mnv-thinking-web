@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>MNV 密涅瓦思考夥伴</title>
-<meta name="claude:search" content="繁體中文的互動思考工具。使用者說出決策或困惑，Claude 扮演貓頭鷹思考夥伴，診斷真正的問題，從 78 個密涅瓦思考角度挑 2 到 4 個，用提問陪他想。頁面還有彩色角度輪盤、可搜尋的角度圖鑑、真實案例、誤用檢查、思考體檢與猜角度遊戲，並可下載 Word、Markdown、網頁與圖卡。又稱 Minerva Habits of Cognition、HC 思考習慣。">
+<meta name="claude:search" content="繁體中文的互動思考工具。使用者說出決策或困惑，貓頭鷹思考夥伴從 78 個密涅瓦思考角度挑出適合的幾個，用提問陪他想。在 claude.ai 由 Claude 診斷，其他地方用不需登入的引導模式。頁面還有彩色角度輪盤、可搜尋的角度圖鑑、真實案例、誤用檢查、思考體檢與猜角度遊戲，並可下載 Word、Markdown、網頁與圖卡。又稱 Minerva Habits of Cognition、HC 思考習慣。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700;900&display=swap">
 <style>
@@ -191,7 +191,7 @@ dialog #toast{position:sticky}
 
 <main>
 <section id="ask" class="band">
- <div id="lead"><h1>把卡住的事說給貓頭鷹聽</h1><p>牠會先診斷你真正的問題，再從 78 個密涅瓦思考角度挑出 2 到 4 個，用提問陪你想清楚。牠不替你下結論。</p></div>
+ <div id="lead"><h1>把卡住的事說給貓頭鷹聽</h1><p id="intro">牠會先診斷你真正的問題，再從 78 個密涅瓦思考角度挑出 2 到 4 個，用提問陪你想清楚。牠不替你下結論。</p></div>
  <div id="wheel"><svg viewBox="-265 -265 530 530" role="img" aria-label="78 個思考角度輪盤，四種顏色代表四大能力。點一片羽毛可以打開說明。"></svg><button id="peek">轉轉輪盤，點一片羽毛看看</button></div>
  <div id="thread" aria-live="polite"></div>
  <div id="composer">
@@ -200,8 +200,8 @@ dialog #toast{position:sticky}
   <div id="box"><label for="say" hidden>你的問題</label><textarea id="say" rows="3" aria-label="你的問題" placeholder="例如：我在想要不要買新筆電……"></textarea>
    <div class="row"><button id="mic" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">請 MNV 看看</button></div></div>
   <div id="egs" class="row"></div>
-  <div class="row"><button id="save" class="dark" hidden>下載這場討論</button><button id="new" class="line" hidden>開始新的諮詢</button><button id="old" class="line" hidden>過去的討論</button></div>
-  <p id="stat" class="sm" role="status">正在連接 Claude……</p>
+  <div class="row"><button id="save" class="dark" hidden>下載這場討論</button><button id="pack" class="line" hidden>複製提問包給 AI</button><button id="new" class="line" hidden>開始新的諮詢</button><button id="old" class="line" hidden>過去的討論</button></div>
+  <p id="stat" class="sm" role="status">正在載入……</p>
  </div>
 </section>
 
@@ -254,5 +254,8 @@ only.
 
 <dialog id="dlg" aria-label="詳細內容"></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="app.js"></script>
+<script>
+/* 載入失敗時自動重試，三次都不成功才提示 */
+(function load(n){const s=document.createElement('script');s.src='app.js?v=2'+(n?'&r='+Date.now():'');s.onerror=()=>n<3?setTimeout(load,1500*(n+1),n+1):document.getElementById('stat').textContent='網頁沒有載入完整，請按 Ctrl+F5 重新整理。';document.body.append(s)})(0);
+</script>
 </body></html>
