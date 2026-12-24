@@ -310,7 +310,7 @@ $('save').onclick=()=>saver('MNV-思考討論',talkBlocks(),S.cur.turns.some(t=>
 /* Claude 連線 */
 const cap=n=>window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
 function stat(ok){const s=$('stat');s.style.setProperty('--dot','#007561');s.textContent=ok?'使用你自己的 Claude 帳號，不需要 API Key。首次送出時，Claude 會請你允許。':'引導模式：不需登入，也不連任何 AI。依關鍵字挑角度，用題庫提問，診斷由你自己來。';
- $('intro').textContent=ok?'牠會先診斷你真正的問題，再從 78 個密涅瓦思考角度挑出 2 到 4 個，用提問陪你想清楚。牠不替你下結論。':'牠會從 78 個密涅瓦思考角度挑出 2 到 3 個，一題一題問你，陪你自己想清楚。牠不替你下結論。';$('pack').hidden=!!ok}
+ $('intro').textContent=ok?'牠會先診斷你真正的問題，再從 78 個密涅瓦思考角度挑出 2 到 4 個，用提問陪你想清楚。牠不替你下結論。':'牠會從 78 個密涅瓦思考角度挑出 2 到 3 個，一題一題問你，陪你自己想清楚。牠不替你下結論。';$('pack').hidden=!!ok;$('go').hidden=!!ok||!!window.claude}
 $('pack').onclick=()=>{if(!KB.length)return;if(!S.cur?.turns.length&&!$('say').value.trim()){$('say').focus();return toast('先寫下你正在想的事')}navigator.clipboard.writeText(pack()).then(()=>toast('已複製，貼到任何 AI 對話就能接著談'),()=>toast('瀏覽器不允許複製'))};
 cap('sample').then(s=>{sample=s;stat(!!s)});cap('downloads').then(d=>dl=d);cap('tts').then(t=>{tts=t;if(t&&KB.length&&!ctl){[...$('thread').children].forEach(e=>e.dataset.l='');render()}});
 cap('dictation').then(d=>{if(!d)return;dict=d;const m=$('mic');m.hidden=false;let base='';const show=t=>{$('say').value=base+t;S.draft=$('say').value;size()};

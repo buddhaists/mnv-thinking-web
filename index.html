@@ -25,6 +25,7 @@ button:disabled{opacity:.5;cursor:default;transform:none}
 .k0{--k:var(--c0);--d:var(--d0);--l:var(--l0)}.k1{--k:var(--c1);--d:var(--d1);--l:var(--l1)}.k2{--k:var(--c2);--d:var(--d2);--l:var(--l2)}.k3{--k:var(--c3);--d:var(--d3);--l:var(--l3)}
 .band{padding:clamp(36px,5vw,72px) max(16px,calc((100% - 1240px)/2),4vw)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#go{background:var(--c0);color:#fff;border-radius:99px;padding:8px 20px;min-height:44px;display:inline-flex;align-items:center;font-weight:700;line-height:1.35;text-decoration:none;transition:transform .12s}#go:hover{transform:translateY(-2px)}
 .sm{font-size:16px;line-height:1.6}
 header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;align-items:center;gap:6px;padding:6px max(12px,3vw)}
 header .logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px;margin-right:auto;color:#fff;text-decoration:none}
@@ -200,7 +201,7 @@ dialog #toast{position:sticky}
   <div id="box"><label for="say" hidden>你的問題</label><textarea id="say" rows="3" aria-label="你的問題" placeholder="例如：我在想要不要買新筆電……"></textarea>
    <div class="row"><button id="mic" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">請 MNV 看看</button></div></div>
   <div id="egs" class="row"></div>
-  <div class="row"><button id="save" class="dark" hidden>下載這場討論</button><button id="pack" class="line" hidden>複製提問包給 AI</button><button id="new" class="line" hidden>開始新的諮詢</button><button id="old" class="line" hidden>過去的討論</button></div>
+  <div class="row"><button id="save" class="dark" hidden>下載這場討論</button><a id="go" href="https://claude.ai/artifact/SBVcCvHZj7NGTLQEgf7zzk" target="_blank" rel="noopener" hidden>前往 claude.ai 版，由 Claude 諮詢</a><button id="pack" class="line" hidden>複製提問包給 AI</button><button id="new" class="line" hidden>開始新的諮詢</button><button id="old" class="line" hidden>過去的討論</button></div>
   <p id="stat" class="sm" role="status">正在載入……</p>
  </div>
 </section>
@@ -256,6 +257,6 @@ only.
 <div id="toast" role="status" hidden></div>
 <script>
 /* 載入失敗時自動重試，三次都不成功才提示 */
-(function load(n){const s=document.createElement('script');s.src='app.js?v=2'+(n?'&r='+Date.now():'');s.onerror=()=>n<3?setTimeout(load,1500*(n+1),n+1):document.getElementById('stat').textContent='網頁沒有載入完整，請按 Ctrl+F5 重新整理。';document.body.append(s)})(0);
+(function load(n){const s=document.createElement('script');s.src='app.js?v=4'+(n?'&r='+Date.now():'');s.onerror=()=>n<3?setTimeout(load,1500*(n+1),n+1):document.getElementById('stat').textContent='網頁沒有載入完整，請按 Ctrl+F5 重新整理。';document.body.append(s)})(0);
 </script>
 </body></html>

@@ -13,13 +13,15 @@
 - 引導模式：獨立運作，不需登入、API Key 或任何 AI。依關鍵字挑角度，用 `kb.json` 裡的題庫（`qs`）提問，診斷由使用者自己完成。GitHub Pages 和本機都使用這個模式。
 - Claude 模式：在 claude.ai Artifact 裡開啟時自動使用，由使用者自己的 Claude 帳號診斷與對話，不需要 API Key。
 
+引導模式會顯示「前往 claude.ai 版」按鈕，連到 Artifact 版本，在 claude.ai 裡則不顯示。
+
 題庫是這個網頁新增的內容，不屬於原 Skill 的知識庫。
 
 `kb.json` 以 fetch 載入，所以本機預覽要透過伺服器：
 
     python3 -m http.server
 
-修改 `app.js` 或 `kb.json` 後，請把網址後面的 `?v=2` 往上加，避免瀏覽器使用舊檔。
+修改 `app.js` 或 `kb.json` 後，請把網址後面的 `?v=` 往上加，避免瀏覽器使用舊檔。
 
 ## 來源與授權
 
