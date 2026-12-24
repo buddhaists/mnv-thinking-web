@@ -200,9 +200,7 @@ dialog #toast{position:sticky}
   <div id="box"><label for="say" hidden>你的問題</label><textarea id="say" rows="3" aria-label="你的問題" placeholder="例如：我在想要不要買新筆電……"></textarea>
    <div class="row"><button id="mic" hidden aria-label="語音輸入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="send">請 MNV 看看</button></div></div>
   <div id="egs" class="row"></div>
-  <div class="row"><button id="save" class="dark" hidden>下載這場討論</button><button id="new" class="line" hidden>開始新的諮詢</button><button id="old" class="line" hidden>過去的討論</button></div>
-  <div id="pack" class="note" hidden><h3>想讓 AI 幫你診斷？</h3><p class="sm">寫下問題後選一個。網頁會複製你的問題與 78 個角度，再打開官方網站。登入你的帳號，在輸入框貼上（Ctrl+V，手機長按）再送出。</p>
-   <div class="row" style="margin-top:10px"><button data-go="https://claude.ai/new" data-n="Claude" style="background:var(--c1)">登入 Claude 使用</button><button data-go="https://gemini.google.com/app" data-n="Gemini" style="background:var(--c0);color:#fff">登入 Gemini 使用</button><button data-go="" class="line">只複製</button></div></div>
+  <div class="row"><button id="save" class="dark" hidden>下載這場討論</button><button id="pack" class="line" hidden>複製提問包給 AI</button><button id="new" class="line" hidden>開始新的諮詢</button><button id="old" class="line" hidden>過去的討論</button></div>
   <p id="stat" class="sm" role="status">正在載入……</p>
  </div>
 </section>
@@ -258,6 +256,6 @@ only.
 <div id="toast" role="status" hidden></div>
 <script>
 /* 載入失敗時自動重試，三次都不成功才提示 */
-(function load(n){const s=document.createElement('script');s.src='app.js?v=3'+(n?'&r='+Date.now():'');s.onerror=()=>n<3?setTimeout(load,1500*(n+1),n+1):document.getElementById('stat').textContent='網頁沒有載入完整，請按 Ctrl+F5 重新整理。';document.body.append(s)})(0);
+(function load(n){const s=document.createElement('script');s.src='app.js?v=2'+(n?'&r='+Date.now():'');s.onerror=()=>n<3?setTimeout(load,1500*(n+1),n+1):document.getElementById('stat').textContent='網頁沒有載入完整，請按 Ctrl+F5 重新整理。';document.body.append(s)})(0);
 </script>
 </body></html>
